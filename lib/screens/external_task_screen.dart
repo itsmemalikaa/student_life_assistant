@@ -97,7 +97,7 @@ class _ExternalTaskScreenState extends State<ExternalTaskScreen> {
       return const EmptyView(
         icon: Icons.cloud_queue,
         title: 'Belum ada data eksternal',
-        subtitle: 'Tarik ke bawah atau tekan muat ulang.',
+        subtitle: 'Tekan tombol muat ulang.',
       );
     }
 
