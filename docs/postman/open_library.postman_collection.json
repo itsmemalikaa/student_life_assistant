@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "Student Life Assistant - Open Library",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Cari buku",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Ada buku\", () => pm.expect(pm.response.json().docs).to.be.an(\"array\").that.is.not.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "https://openlibrary.org/search.json?q=flutter&limit=20"
+      }
+    },
+    {
+      "name": "Cari buku - hasil kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Kosong\", () => pm.expect(pm.response.json().docs).to.be.an(\"array\").that.is.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "https://openlibrary.org/search.json?q=zzqxqzzqxq"
+      }
+    }
+  ]
+}

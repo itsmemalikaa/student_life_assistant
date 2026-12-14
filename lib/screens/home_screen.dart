@@ -12,6 +12,7 @@ import '../widgets/bouncy.dart';
 import '../widgets/decorations.dart';
 import '../widgets/shapes.dart';
 import '../widgets/task_card.dart';
+import 'book_search_screen.dart';
 import 'external_task_screen.dart';
 import 'finance/transaction_form_screen.dart';
 import 'profile_screen.dart';
@@ -308,6 +309,13 @@ class HomeScreen extends StatelessWidget {
   // ---------------- Menu cepat (bentuk lengkung / arch) ----------------
   Widget _buildQuickMenu(BuildContext context) {
     final actions = [
+      _ArchAction(
+        icon: Icons.menu_book_rounded,
+        label: 'Cari Buku',
+        background: AppColors.mustard,
+        foreground: AppColors.cocoa,
+        onTap: () => _push(context, const BookSearchScreen()),
+      ),
       _ArchAction(
         icon: Icons.cloud_rounded,
         label: 'Tugas Eksternal',
