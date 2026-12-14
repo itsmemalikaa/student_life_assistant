@@ -63,6 +63,7 @@ class TaskScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Tugas Saya')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-tugas',
         onPressed: () => _addTask(context),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Tugas baru'),

@@ -48,6 +48,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Keuangan')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-keuangan',
         onPressed: () => openTransactionForm(context, controller),
         icon: const Icon(Icons.add),
         label: const Text('Catat'),

@@ -107,6 +107,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         centerTitle: true,
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-jadwal',
         onPressed: _addSchedule,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Jadwal'),
