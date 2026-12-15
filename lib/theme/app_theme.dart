@@ -5,19 +5,19 @@ import 'page_transitions.dart';
 /// Palet warna dominan pink ala "soft clay studio": lembut dan ceria.
 /// Semua warna dikumpulkan di satu tempat supaya mudah diganti.
 class AppColors {
-  static const wine = Color(0xFFD94680); // pink utama (tombol, tab aktif)
-  static const wineDark = Color(0xFFA82A5E); // pink raspberry, judul
-  static const rose = Color(0xFFF8C8DA); // pink lembut
-  static const mustard = Color(0xFFF6D47A); // kuning lembut (aksen)
-  static const sage = Color(0xFFBFD8B5); // hijau sage (aksen)
-  static const coral = Color(0xFFF2849E); // pink coral
+  static const wine = Color(0xFF5B4CC4); // indigo utama (tombol, tab aktif)
+  static const wineDark = Color(0xFF362B8C); // indigo gelap, judul
+  static const rose = Color(0xFFDCD6F7); // lavender lembut
+  static const mustard = Color(0xFFFFD6AD); // peach lembut (aksen)
+  static const sage = Color(0xFFC9E8D6); // hijau mint (aksen)
+  static const coral = Color(0xFF9A8CEB); // ungu muda
 
   // Warna pendukung
-  static const cream = Color(0xFFFFF0F5); // latar belakang blush pink
-  static const paper = Color(0xFFFFF8FB); // warna kartu
-  static const ink = Color(0xFF4A1830); // teks gelap (plum)
-  static const forest = Color(0xFF3E5B3A); // teks di atas sage
-  static const cocoa = Color(0xFF7A5512); // teks di atas kuning
+  static const cream = Color(0xFFF5F3FF); // latar belakang lavender muda
+  static const paper = Color(0xFFFFFFFF); // warna kartu
+  static const ink = Color(0xFF1E1B4B); // teks gelap (navy indigo)
+  static const forest = Color(0xFF2D6A4F); // teks di atas mint
+  static const cocoa = Color(0xFF8A4A12); // teks di atas peach
   static const white15 = Color(0x26FFFFFF); // putih transparan 15%
   static const white30 = Color(0x4DFFFFFF); // putih transparan 30%
 }
@@ -25,7 +25,7 @@ class AppColors {
 /// Font yang dipakai aplikasi (dibundel di assets/fonts).
 class AppFonts {
   static const body = 'Nunito'; // teks biasa, bulat & mudah dibaca
-  static const title = 'Baloo2'; // judul tebal, bulat & ceria
+  static const title = 'Nunito'; // judul tebal, bersih & formal
   static const script = 'DancingScript'; // tulisan sambung untuk nama & pesan
 }
 
@@ -66,9 +66,9 @@ class AppTheme {
       onTertiary: Colors.white,
       tertiaryContainer: AppColors.cocoa,
       onTertiaryContainer: AppColors.mustard,
-      surface: const Color(0xFF1F0A15),
+      surface: const Color(0xFF14112B),
     );
-    return _build(scheme, cardColor: const Color(0xFF2C1120));
+    return _build(scheme, cardColor: const Color(0xFF1F1B45));
   }
 
   static ThemeData _build(ColorScheme scheme, {required Color cardColor}) {
@@ -106,13 +106,15 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: cardColor,
-        elevation: 0,
+        elevation: 2,
+        shadowColor: const Color(0x335B4CC4),
+        surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(vertical: 4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
           color: scheme.brightness == Brightness.light
-              ? const Color(0xFFF6D3E1)
+              ? const Color(0xFFE3DFF6)
               : scheme.primaryContainer,
           width: 1.2,
         ),

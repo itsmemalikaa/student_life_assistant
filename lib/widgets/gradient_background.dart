@@ -34,11 +34,11 @@ class _GradientBackgroundState extends State<GradientBackground>
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final baseColors = isDark
-        ? const [Color(0xFF1F0A15), Color(0xFF2A0F20), Color(0xFF241024)]
-        : const [Color(0xFFFFF0F5), Color(0xFFFDE2EE), Color(0xFFF9E8F3)];
+        ? const [Color(0xFF14112B), Color(0xFF1B1740), Color(0xFF181433)]
+        : const [Color(0xFFF6F4FF), Color(0xFFEDE9FD), Color(0xFFF3F0FF)];
     final blobColors = isDark
-        ? const [Color(0x55A82A5E), Color(0x44D94680), Color(0x33E8C8F0)]
-        : const [Color(0x99F8C8DA), Color(0x66F2849E), Color(0x55E8C8F0)];
+        ? const [Color(0x555B4CC4), Color(0x449A8CEB), Color(0x33DCD6F7)]
+        : const [Color(0x99DCD6F7), Color(0x669A8CEB), Color(0x55FFD6AD)];
 
     return Stack(
       fit: StackFit.expand,

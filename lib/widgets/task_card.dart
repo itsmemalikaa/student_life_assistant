@@ -21,7 +21,7 @@ class TaskCard extends StatelessWidget {
   final ValueChanged<bool> onToggle;
 
   static Color colorFor(TaskItem task) {
-    if (task.isDone) return const Color(0xFFF3E6EC);
+    if (task.isDone) return const Color(0xFFECE9F7);
     return switch (task.priority) {
       TaskPriority.high => AppColors.rose,
       TaskPriority.medium => AppColors.mustard,
@@ -136,7 +136,7 @@ class TaskCard extends StatelessWidget {
                       key: ValueKey(task.isDone),
                       color: task.isDone
                           ? Colors.white
-                          : const Color(0x66D94680),
+                          : const Color(0x665B4CC4),
                     ),
                   ),
                 ),

@@ -71,7 +71,7 @@ class NotchNavBar extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Color(0x66D94680),
+                            color: Color(0x665B4CC4),
                             blurRadius: 12,
                             offset: Offset(0, 4),
                           ),
@@ -102,7 +102,7 @@ class NotchNavBar extends StatelessWidget {
                                   else
                                     Icon(
                                       items[i].icon,
-                                      color: const Color(0xFFB08A9C),
+                                      color: const Color(0xFF8F8BB5),
                                       size: 26,
                                     ),
                                   const SizedBox(height: 6),
@@ -115,7 +115,7 @@ class NotchNavBar extends StatelessWidget {
                                           : FontWeight.w500,
                                       color: i == selectedIndex
                                           ? onSurface
-                                          : const Color(0xFFB08A9C),
+                                          : const Color(0xFF8F8BB5),
                                     ),
                                   ),
                                 ],
@@ -161,7 +161,7 @@ class _NotchPainter extends CustomPainter {
       ..addOval(Rect.fromCircle(center: Offset(centerX, barTop), radius: 40));
     final shape = Path.combine(PathOperation.difference, bar, notch);
 
-    canvas.drawShadow(shape, const Color(0x55A82A5E), 8, false);
+    canvas.drawShadow(shape, const Color(0x55362B8C), 8, false);
     canvas.drawPath(shape, Paint()..color = color);
   }
 

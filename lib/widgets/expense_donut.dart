@@ -14,9 +14,9 @@ const _sliceColors = [
   AppColors.wineDark,
   AppColors.rose,
   AppColors.coral,
-  Color(0xFFE8C8F0),
+  Color(0xFFB7C7F5),
   AppColors.forest,
-  Color(0xFFC77DA8),
+  Color(0xFF7B9BE8),
 ];
 
 /// Diagram lingkaran (donat) pengeluaran per kategori + keterangannya.
