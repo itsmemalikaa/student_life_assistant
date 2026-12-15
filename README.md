@@ -77,3 +77,7 @@ dart run dart_logic/main.dart
 
 Endpoint REST: `GET https://jsonplaceholder.typicode.com/todos`.
 Dokumentasi uji: [`VERIFICATION.md`](VERIFICATION.md).
+
+## Deploy
+
+Panduan deploy Flutter Web ke Vercel ada di `docs/deploy_vercel.md`.
