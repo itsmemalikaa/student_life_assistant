@@ -5,3 +5,5 @@ Alur: pengguna mengetik kata kunci, `BookService.search()` mengirim GET ke `open
 - Keadaan layar: loading, data, kosong, error dengan tombol coba lagi.
 - Sampul, penulis, dan tahun bisa kosong, jadi model memberi nilai pengganti.
 - Detail memakai data dari hasil pencarian, tanpa request tambahan.
+- Hasil ditampilkan dengan `GridView.builder` dan `SliverGridDelegateWithMaxCrossAxisExtent`, jadi jumlah kolom menyesuaikan lebar layar.
+- Dari detail tugas, tombol **Cari referensi buku** membuka `BookSearchScreen(initialQuery: nama mata kuliah)`. Kata kunci awal dikirim lewat constructor, lalu langsung dicari di `initState`.

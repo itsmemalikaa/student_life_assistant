@@ -6,6 +6,7 @@ import '../state/task_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/task_card.dart';
+import 'book_search_screen.dart';
 import 'schedule_detail_screen.dart';
 import 'task_form_screen.dart';
 
@@ -39,6 +40,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     setState(() => _task = updated);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Tugas diperbarui')),
+    );
+  }
+
+  void _searchReferences() {
+    final course = _task.course.trim();
+    final query = course.length >= 3 ? course : _task.title;
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => BookSearchScreen(initialQuery: query)),
     );
   }
 
@@ -179,6 +188,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   icon: Icons.notes_rounded,
                 ),
                 const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: _searchReferences,
+                  icon: const Icon(Icons.menu_book_rounded),
+                  label: const Text('Cari referensi buku'),
+                ),
+                const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: _toggleDone,
                   icon: Icon(task.isDone ? Icons.undo_rounded : Icons.check),

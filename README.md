@@ -30,7 +30,7 @@ dan memberi rekomendasi tugas mana yang harus dikerjakan lebih dulu.
 | 4 — Responsive & Navigation | Beranda 1/2 kolom (`LayoutBuilder`), navigasi bawah 4 tab, Jadwal model kalender yang adaptif (list→detail di HP, *master-detail* berdampingan di layar lebar), `push`/`pop`, kirim data ke detail lewat constructor, terima hasil form lewat `Navigator.pop(result)` | `home_screen.dart`, `schedule_screen.dart` |
 | 5 — State, Async & Local Data | `setState` (checkbox, filter, pilihan jadwal), `ChangeNotifier` + `ListenableBuilder`, `Future`/`async`/`await`, loading/saving/error state, `shared_preferences` untuk preferensi (nama, tampilkan tugas selesai, dark mode) dan CRUD tugas & transaksi (JSON) | `lib/state/`, `lib/repositories/` |
 | 6 — REST API & JSON | `http` GET ke JSONPlaceholder, cek status code, `jsonDecode`, `ExternalTodo.fromJson`, service layer, state loading/success/empty/error + retry, menu uji kondisi gagal | `lib/services/`, `external_task_screen.dart` |
-| Tugas API | Menu **Cari Buku** (Open Library): pencarian dan detail. Postman: `docs/postman/` | `models/book.dart`, `services/book_service.dart`, `screens/book_*.dart` |
+| Tugas API | Menu **Cari Buku** (Open Library): pencarian, grid responsif, dan detail. Tombol **Cari referensi buku** di detail tugas membuka pencarian dengan nama mata kuliah terisi. Postman: `docs/postman/` | `models/book.dart`, `services/book_service.dart`, `screens/book_*.dart` |
 
 ## Struktur
 
