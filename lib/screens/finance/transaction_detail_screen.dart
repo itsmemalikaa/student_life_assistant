@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/header_bar.dart';
+
 import '../../data/categories.dart';
 import '../../models/transaction.dart';
 import '../../state/transaction_controller.dart';
@@ -75,7 +77,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     final amountColor = t.isIncome ? Colors.green.shade600 : colors.error;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeaderBar(
         title: const Text('Detail Transaksi'),
         actions: [
           IconButton(

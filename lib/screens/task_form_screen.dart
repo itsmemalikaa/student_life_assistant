@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../models/task_item.dart';
 import '../utils/formatters.dart';
 
@@ -80,7 +82,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'Edit Tugas' : 'Tugas Baru')),
+      appBar: HeaderBar(title: Text(_isEdit ? 'Edit Tugas' : 'Tugas Baru')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/header_bar.dart';
+
 import '../../models/transaction.dart';
 import '../../state/transaction_controller.dart';
 import '../../theme/app_theme.dart';
@@ -46,7 +48,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
     final controller = widget.controller;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Keuangan')),
+      appBar: HeaderBar(title: const Text('Keuangan')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-keuangan',
         onPressed: () => openTransactionForm(context, controller),

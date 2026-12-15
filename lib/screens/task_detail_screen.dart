@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../logic/task_logic.dart';
 import '../models/task_item.dart';
 import '../state/task_controller.dart';
@@ -88,7 +90,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final task = _task;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeaderBar(
         leading: IconButton(
           tooltip: 'Tutup',
           icon: const Icon(Icons.close_rounded),

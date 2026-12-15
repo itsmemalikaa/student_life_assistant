@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../models/book.dart';
 import '../services/book_service.dart';
 import '../theme/app_theme.dart';
@@ -93,35 +95,10 @@ class _BookSearchScreenState extends State<BookSearchScreen> {
   Widget _header(BuildContext context, bool isDark) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'REFERENSI PUSTAKA',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.6,
-              color: isDark ? AppColors.coral : AppColors.wine,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Pencarian Buku',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: isDark ? AppColors.rose : AppColors.wineDark,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Telusuri literatur pendukung tugas Anda melalui katalog '
-            'Open Library.',
-            style: TextStyle(color: muted),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+      child: Text(
+        'Telusuri literatur pendukung tugas melalui katalog Open Library.',
+        style: TextStyle(color: muted),
       ),
     );
   }
@@ -266,7 +243,7 @@ class _BookSearchScreenState extends State<BookSearchScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cari Buku')),
+      appBar: HeaderBar(title: const Text('Cari Buku')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

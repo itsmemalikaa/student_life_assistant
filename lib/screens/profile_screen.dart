@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../models/user_preferences.dart';
 import '../state/account_controller.dart';
 import '../state/preferences_controller.dart';
@@ -23,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: HeaderBar(title: const Text('Profil')),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: preferences,

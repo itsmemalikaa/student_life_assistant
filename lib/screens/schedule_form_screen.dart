@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../data/sample_data.dart';
 import '../models/schedule_item.dart';
 import '../theme/app_theme.dart';
@@ -118,7 +120,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'Edit Jadwal' : 'Jadwal Baru')),
+      appBar: HeaderBar(title: Text(_isEdit ? 'Edit Jadwal' : 'Jadwal Baru')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),

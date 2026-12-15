@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../models/external_todo.dart';
 import '../services/external_todo_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 
 /// External Task Feed: data dari REST API JSONPlaceholder.
@@ -59,7 +62,7 @@ class _ExternalTaskScreenState extends State<ExternalTaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeaderBar(
         title: const Text('Tugas Eksternal'),
         actions: [
           IconButton(
@@ -102,6 +105,11 @@ class _ExternalTaskScreenState extends State<ExternalTaskScreen> {
     }
 
     final doneCount = _todos.where((t) => t.completed).length;
+    final total = _todos.length;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tile =
+        isDark ? const Color(0x1AFFFFFF) : const Color(0xFFF6F5FB);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return RefreshIndicator(
       onRefresh: _loadTodos,
@@ -110,33 +118,136 @@ class _ExternalTaskScreenState extends State<ExternalTaskScreen> {
           constraints: const BoxConstraints(maxWidth: 800),
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            itemCount: _todos.length + 1,
-            separatorBuilder: (context, index) => const SizedBox(height: 8),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+            itemCount: total + 1,
+            separatorBuilder: (context, index) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               if (index == 0) {
-                return Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.cloud_done_outlined),
-                    title: Text('${_todos.length} tugas dari REST API'),
-                    subtitle: Text(
-                      '$doneCount selesai • sumber: jsonplaceholder.typicode.com',
-                    ),
+                // Banner ringkasan bergaya kartu progres.
+                return Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.wineDark,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: const Color(0x26FFFFFF),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: const Icon(
+                          Icons.cloud_done_outlined,
+                          color: AppColors.mustard,
+                          size: 28,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$total tugas dari REST API',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '$doneCount selesai \u2022 jsonplaceholder.typicode.com',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xCCFFFFFF)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }
 
               final todo = _todos[index - 1];
-              return Card(
-                child: ListTile(
-                  leading: Icon(
-                    todo.completed
-                        ? Icons.check_circle_outline
-                        : Icons.radio_button_unchecked,
-                  ),
-                  title: Text(todo.title),
-                  subtitle: Text('Tugas eksternal #${todo.id}'),
-                  trailing: Text(todo.completed ? 'Selesai' : 'Terbuka'),
+              final done = todo.completed;
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: tile,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: done
+                            ? AppColors.sage
+                            : AppColors.rose,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        done
+                            ? Icons.task_alt_rounded
+                            : Icons.pending_actions_outlined,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            todo.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Tugas eksternal #${todo.id}',
+                            style: TextStyle(fontSize: 12.5, color: muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: done
+                            ? const Color(0xFF2FAE6C)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: done
+                              ? const Color(0xFF2FAE6C)
+                              : AppColors.coral,
+                        ),
+                      ),
+                      child: Text(
+                        done ? 'Selesai' : 'Terbuka',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: done ? Colors.white : AppColors.wine,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               );
             },

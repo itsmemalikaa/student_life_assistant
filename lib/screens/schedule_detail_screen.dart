@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../models/schedule_item.dart';
 import '../state/schedule_controller.dart';
 import '../theme/app_theme.dart';
@@ -72,7 +74,7 @@ class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeaderBar(
         leading: IconButton(
           tooltip: 'Tutup',
           icon: const Icon(Icons.close_rounded),

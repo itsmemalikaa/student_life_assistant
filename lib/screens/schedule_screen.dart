@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../data/sample_data.dart';
 import '../models/schedule_item.dart';
 import '../state/schedule_controller.dart';
@@ -102,9 +104,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeaderBar(
         title: const Text('Jadwal Kuliah'),
-        centerTitle: true,
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-jadwal',

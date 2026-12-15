@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/header_bar.dart';
+
 import '../models/task_item.dart';
 import '../state/preferences_controller.dart';
 import '../state/task_controller.dart';
@@ -61,7 +63,7 @@ class TaskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tugas Saya')),
+      appBar: HeaderBar(title: const Text('Tugas Saya')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-tugas',
         onPressed: () => _addTask(context),

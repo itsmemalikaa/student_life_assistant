@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/header_bar.dart';
 import 'package:flutter/painting.dart';
 
 import '../models/book.dart';
@@ -52,7 +54,7 @@ class BookDetailScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Buku')),
+      appBar: HeaderBar(title: const Text('Detail Buku')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

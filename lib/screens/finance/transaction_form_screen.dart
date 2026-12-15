@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/header_bar.dart';
+
 import '../../data/categories.dart';
 import '../../models/transaction.dart';
 import '../../state/transaction_controller.dart';
@@ -109,7 +111,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: HeaderBar(
         title: Text(_isEdit ? 'Edit Transaksi' : 'Transaksi Baru'),
       ),
       body: Center(
