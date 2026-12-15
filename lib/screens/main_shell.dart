@@ -5,13 +5,14 @@ import '../state/preferences_controller.dart';
 import '../state/schedule_controller.dart';
 import '../state/task_controller.dart';
 import '../state/transaction_controller.dart';
-import '../widgets/notch_nav_bar.dart';
+import '../widgets/notch_nav_bar.dart' show NavItem;
+import '../widgets/pill_nav_bar.dart';
 import 'finance/finance_screen.dart';
 import 'home_screen.dart';
 import 'schedule_screen.dart';
 import 'task_screen.dart';
 
-/// Kerangka utama dengan navigasi bawah berlekuk (notch).
+/// Kerangka utama dengan navigasi bawah berbentuk kapsul melayang.
 /// State tiap tab tetap terjaga saat berpindah, dengan animasi crossfade.
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -81,7 +82,7 @@ class _MainShellState extends State<MainShell> {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
-              child: NotchNavBar(
+              child: PillNavBar(
                 items: _items,
                 selectedIndex: _index,
                 onSelect: _select,

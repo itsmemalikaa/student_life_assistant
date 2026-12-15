@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import '../logic/task_logic.dart';
 import '../models/task_item.dart';
 import '../theme/app_theme.dart';
-import '../utils/formatters.dart';
 import 'bouncy.dart';
 
-/// Kartu tugas berwarna. Warna mengikuti prioritas:
-/// tinggi = strawberry, sedang = limeade, rendah = blueberry.
+/// Warna latar tile (daftar tugas, chip) yang lembut dan netral.
+Color tileColorOf(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0x1AFFFFFF)
+        : const Color(0xFFF6F5FB);
+
+/// Tile tugas: ikon berwarna sesuai prioritas, judul, keterangan,
+/// dan lingkaran centang di kanan.
 class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
@@ -20,6 +25,8 @@ class TaskCard extends StatelessWidget {
   final VoidCallback onTap;
   final ValueChanged<bool> onToggle;
 
+  static const _green = Color(0xFF2FAE6C);
+
   static Color colorFor(TaskItem task) {
     if (task.isDone) return const Color(0xFFECE9F7);
     return switch (task.priority) {
@@ -31,23 +38,45 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Bouncy(scale: 0.97, child: _content(context));
+    return Bouncy(scale: 0.98, child: _content(context));
   }
 
   Widget _content(BuildContext context) {
-    const textColor = AppColors.ink;
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final urgent = task.needsAttention();
 
     return Material(
-      color: colorFor(task),
-      borderRadius: BorderRadius.circular(22),
+      color: tileColorOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isDark ? const Color(0x22FFFFFF) : const Color(0xFFEAE8F6),
+        ),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colorFor(task),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  task.isDone
+                      ? Icons.task_alt_rounded
+                      : Icons.assignment_outlined,
+                  color: AppColors.ink,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,88 +86,55 @@ class TaskCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: textColor,
-                        fontSize: 16,
-                        fontFamily: AppFonts.title,
- fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                         decoration:
                             task.isDone ? TextDecoration.lineThrough : null,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(Icons.schedule_rounded,
-                            size: 16, color: textColor),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            '${deadlineLabel(task)} • ${formatDate(task.deadline)}',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: textColor,
-                              fontSize: 13,
-                              fontWeight:
-                                  urgent ? FontWeight.w800 : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x99FFFFFF),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        task.course,
-                        style: const TextStyle(
-                          color: textColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${task.course} • ${deadlineLabel(task)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: urgent && !task.isDone
+                            ? (isDark ? AppColors.coral : AppColors.wine)
+                            : scheme.onSurfaceVariant,
+                        fontWeight: urgent && !task.isDone
+                            ? FontWeight.w800
+                            : FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-              // Tombol centang bulat
               InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => onToggle(!task.isDone),
-                // Lingkaran centang berubah warna & ikon "pop" saat diketuk.
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 280),
+                  duration: const Duration(milliseconds: 250),
                   curve: Curves.easeOut,
-                  width: 40,
-                  height: 40,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: task.isDone ? AppColors.wineDark : Colors.white,
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 280),
-                    transitionBuilder: (child, animation) => ScaleTransition(
-                      scale: CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.elasticOut,
-                      ),
-                      child: child,
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      key: ValueKey(task.isDone),
-                      color: task.isDone
-                          ? Colors.white
-                          : const Color(0x665B4CC4),
+                    color: task.isDone ? _green : Colors.transparent,
+                    border: Border.all(
+                      color: task.isDone ? _green : const Color(0xFFC9C6DE),
+                      width: 2,
                     ),
                   ),
+                  child: task.isDone
+                      ? const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        )
+                      : null,
                 ),
               ),
             ],

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../logic/task_logic.dart';
 import '../models/task_item.dart';
 import '../state/account_controller.dart';
 import '../state/preferences_controller.dart';
@@ -9,8 +8,7 @@ import '../state/transaction_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/bouncy.dart';
-import '../widgets/decorations.dart';
-import '../widgets/shapes.dart';
+import '../widgets/decorations.dart' show FadeSlideIn;
 import '../widgets/task_card.dart';
 import 'book_search_screen.dart';
 import 'external_task_screen.dart';
@@ -19,8 +17,8 @@ import 'profile_screen.dart';
 import 'task_detail_screen.dart';
 import 'task_form_screen.dart';
 
-/// Beranda bergaya "soft clay studio": banner wine bergelombang,
-/// menu berbentuk lengkung, kartu coral, dan footer.
+/// Beranda: header gradasi ungu (sapaan, statistik, progres) dan lembar putih
+/// di bawahnya berisi akses cepat serta tugas terdekat.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -39,8 +37,24 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onSwitchUser; // keluar & ganti pengguna
   final ValueChanged<int> onSelectTab; // pindah tab di navigasi bawah
 
+  static const _headerTop = Color(0xFF5B4CC4);
+  static const _headerBottom = Color(0xFF7A6BE0);
+  static const _maxWidth = 720.0;
+
   void _push(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  void _openProfile(BuildContext context) {
+    _push(
+      context,
+      ProfileScreen(
+        preferences: preferences,
+        tasks: tasks,
+        accounts: accounts,
+        onSwitchUser: onSwitchUser,
+      ),
+    );
   }
 
   void _openTask(BuildContext context, TaskItem task) {
@@ -59,156 +73,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([tasks, finance, preferences]),
-          builder: (context, _) {
-            // LayoutBuilder: 1 kolom di HP, 2 kolom di layar lebar.
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 900;
-                final padding = isWide ? 32.0 : 20.0;
-
-                // Setiap bagian muncul berurutan (animasi stagger).
-                final left = <Widget>[
-                  FadeSlideIn(order: 1, child: _buildHero(context)),
-                  const SizedBox(height: 28),
-                  FadeSlideIn(
-                    order: 2,
-                    child: PostcardBanner(name: preferences.value.displayName),
-                  ),
-                  const SizedBox(height: 28),
-                  FadeSlideIn(order: 3, child: _buildQuickMenu(context)),
-                ];
-                final right = <Widget>[
-                  FadeSlideIn(
-                    order: 4,
-                    child: _NextTaskCard(
-                      task: tasks.isLoading ? null : tasks.recommendation,
-                      isLoading: tasks.isLoading,
-                      onOpen: (task) => _openTask(context, task),
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  FadeSlideIn(order: 5, child: _buildSummary(context)),
-                  const SizedBox(height: 28),
-                  FadeSlideIn(
-                    order: 6,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: _buildOtherTasks(context),
-                    ),
-                  ),
-                ];
-
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(padding, 16, padding, 24),
-                      children: [
-                        FadeSlideIn(order: 0, child: _buildHeader(context)),
-                        const SizedBox(height: 20),
-                        if (isWide)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: Column(children: left)),
-                              const SizedBox(width: 32),
-                              Expanded(child: Column(children: right)),
-                            ],
-                          )
-                        else ...[
-                          ...left,
-                          const SizedBox(height: 28),
-                          ...right,
-                        ],
-                        const SizedBox(height: 32),
-                        const FadeSlideIn(order: 7, child: _Footer()),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  // ---------------- Header: avatar, sapaan, notifikasi ----------------
-  Widget _buildHeader(BuildContext context) {
-    final name = preferences.value.displayName;
-    final urgentCount = tasks.isLoading
-        ? 0
-        : tasks.tasks.where((t) => t.needsAttention()).length;
-
-    return Row(
-      children: [
-        InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () => _push(
-            context,
-            ProfileScreen(
-            preferences: preferences,
-            tasks: tasks,
-            accounts: accounts,
-            onSwitchUser: onSwitchUser,
-          ),
-          ),
-          child: CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.rose,
-            foregroundColor: AppColors.wineDark,
-            child: Text(
-              name.isEmpty ? '?' : name[0].toUpperCase(),
-              style: const TextStyle(
-                fontSize: 20,
-                fontFamily: AppFonts.title,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${_greeting()}!',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontFamily: AppFonts.script,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.wine,
-                ),
-              ),
-            ],
-          ),
-        ),
-        IconButton.outlined(
-          tooltip: 'Tugas mendesak',
-          onPressed: () => onSelectTab(1),
-          icon: Badge(
-            isLabelVisible: urgentCount > 0,
-            backgroundColor: AppColors.coral,
-            label: Text('$urgentCount'),
-            child: const Icon(Icons.notifications_none_rounded),
-          ),
-        ),
-      ],
-    );
-  }
-
   String _greeting() {
     final hour = DateTime.now().hour;
     if (hour < 11) return 'Selamat pagi';
@@ -217,165 +81,139 @@ class HomeScreen extends StatelessWidget {
     return 'Selamat malam';
   }
 
-  // ---------------- Banner utama (wine, pinggir bergelombang) ----------------
-  Widget _buildHero(BuildContext context) {
-    final pending = tasks.pendingCount;
+  int get _urgentCount => tasks.isLoading
+      ? 0
+      : tasks.tasks.where((t) => t.needsAttention()).length;
 
-    final String title;
-    final String subtitle;
-    if (tasks.isLoading) {
-      title = 'Sebentar ya...';
-      subtitle = 'Data kamu sedang disiapkan.';
-    } else if (pending == 0) {
-      title = 'Semua tugas beres!';
-      subtitle = 'Saatnya istirahat sebentar.';
-    } else {
-      title = 'Kamu punya $pending tugas';
-      subtitle = 'Pelan-pelan, satu per satu pasti selesai.';
-    }
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        ClipPath(
-          clipper: const ScallopClipper(radius: 11),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(24, 26, 24, 40),
-            color: AppColors.wine,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontFamily: AppFonts.title,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.cream,
-                          height: 1.15,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(color: AppColors.rose),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.mustard,
-                          foregroundColor: AppColors.ink,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
-                          ),
-                          shape: const StadiumBorder(),
-                        ),
-                        onPressed: () => onSelectTab(1),
-                        child: const Text('Lihat tugasku'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 72),
-              ],
-            ),
-          ),
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: ListenableBuilder(
+        listenable: Listenable.merge([tasks, finance, preferences]),
+        builder: (context, _) => ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            _buildHeaderPanel(context),
+            _buildSheet(context),
+          ],
         ),
-        // Hiasan bunga di sisi kanan banner
-        const Positioned(
-          right: 18,
-          top: 16,
-          child: Sticker('daisy', size: 46, angle: 0.2),
-        ),
-        const Positioned(
-          right: 6,
-          bottom: 28,
-          child: Sticker('tulip', size: 74, angle: 0.12, floatDistance: 3),
-        ),
-        const Positioned(
-          right: 64,
-          bottom: 34,
-          child: Sticker('leaf', size: 40, angle: -0.3),
-        ),
-      ],
+      ),
     );
   }
 
-  // ---------------- Menu cepat (bentuk lengkung / arch) ----------------
-  Widget _buildQuickMenu(BuildContext context) {
-    final actions = [
-      _ArchAction(
-        icon: Icons.menu_book_rounded,
-        label: 'Cari Buku',
-        background: AppColors.mustard,
-        foreground: AppColors.cocoa,
-        onTap: () => _push(context, const BookSearchScreen()),
+  // ---------------- Header gradasi ----------------
+  Widget _buildHeaderPanel(BuildContext context) {
+    final name = preferences.value.displayName;
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_headerTop, _headerBottom],
+        ),
       ),
-      _ArchAction(
-        icon: Icons.cloud_rounded,
-        label: 'Tugas Eksternal',
-        background: AppColors.sage,
-        foreground: AppColors.forest,
-        onTap: () => _push(context, const ExternalTaskScreen()),
-      ),
-      _ArchAction(
-        icon: Icons.payments_rounded,
-        label: 'Catat uang',
-        background: AppColors.mustard,
-        foreground: AppColors.cocoa,
-        onTap: () => openTransactionForm(context, finance),
-      ),
-      _ArchAction(
-        icon: Icons.calendar_month_rounded,
-        label: 'Jadwal',
-        background: AppColors.rose,
-        foreground: AppColors.wineDark,
-        onTap: () => onSelectTab(2),
-      ),
-      _ArchAction(
-        icon: Icons.person_rounded,
-        label: 'Profil',
-        background: AppColors.coral,
-        foreground: Colors.white,
-        onTap: () => _push(
-          context,
-          ProfileScreen(
-            preferences: preferences,
-            tasks: tasks,
-            accounts: accounts,
-            onSwitchUser: onSwitchUser,
+      child: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxWidth),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FadeSlideIn(order: 0, child: _buildTopBar(context, name)),
+                  const SizedBox(height: 24),
+                  FadeSlideIn(
+                    order: 1,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Halo, $name',
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${_greeting()}. Semoga harimu produktif.',
+                          style: const TextStyle(color: Color(0xCCFFFFFF)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  FadeSlideIn(order: 2, child: _buildStats(context)),
+                  const SizedBox(height: 16),
+                  FadeSlideIn(order: 3, child: _buildProgressBanner(context)),
+                ],
+              ),
+            ),
           ),
         ),
       ),
-    ];
+    );
+  }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildTopBar(BuildContext context, String name) {
+    final urgent = _urgentCount;
+    return Row(
       children: [
-        SectionTitle(
-          'Menu cepat',
-          decoration: const Sticker('flower', size: 28, angle: -0.2),
-          action: IconButton.filled(
-            tooltip: 'Tambah tugas',
-            onPressed: () => _addTask(context),
-            icon: const Icon(Icons.add_rounded),
+        Material(
+          color: const Color(0x33FFFFFF),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => _openProfile(context),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Center(
+                child: Text(
+                  name.isEmpty ? '?' : name[0].toUpperCase(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: 14),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        const Spacer(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: const Color(0x33FFFFFF),
+            borderRadius: BorderRadius.circular(30),
+          ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final action in actions) ...[
-                action,
-                const SizedBox(width: 12),
-              ],
+              IconButton(
+                tooltip: 'Tugas mendesak',
+                onPressed: () => onSelectTab(1),
+                icon: Badge(
+                  isLabelVisible: urgent > 0,
+                  backgroundColor: const Color(0xFFFF5A5F),
+                  label: Text('$urgent'),
+                  child: const Icon(
+                    Icons.notifications_none_rounded,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Cari buku',
+                onPressed: () => _push(context, const BookSearchScreen()),
+                icon: const Icon(
+                  Icons.menu_book_outlined,
+                  color: Colors.white,
+                ),
+              ),
             ],
           ),
         ),
@@ -383,32 +221,39 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ---------------- Ringkasan progres & saldo ----------------
-  Widget _buildSummary(BuildContext context) {
+  Widget _buildStats(BuildContext context) {
+    final loading = tasks.isLoading;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: _MiniStat(
-            background: AppColors.mustard,
-            foreground: AppColors.cocoa,
-            icon: Icons.insights_rounded,
-            label: 'Progres',
-            value: tasks.isLoading
-                ? '...'
-                : '${tasks.completedCount}/${tasks.totalCount} selesai',
-            progress: tasks.isLoading ? null : tasks.progress,
+          child: _StatTile(
+            icon: Icons.assignment_outlined,
+            color: AppColors.wine,
+            label: 'Tugas',
+            value: loading ? '...' : '${tasks.pendingCount}',
+            unit: 'belum selesai',
             onTap: () => onSelectTab(1),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
-          child: _MiniStat(
-            background: AppColors.sage,
-            foreground: AppColors.forest,
-            icon: Icons.savings_rounded,
+          child: _StatTile(
+            icon: Icons.notifications_active_outlined,
+            color: const Color(0xFFE0594B),
+            label: 'Mendesak',
+            value: loading ? '...' : '$_urgentCount',
+            unit: 'tugas',
+            onTap: () => onSelectTab(1),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _StatTile(
+            icon: Icons.account_balance_wallet_outlined,
+            color: AppColors.forest,
             label: 'Saldo',
             value: finance.isLoading ? '...' : formatRupiah(finance.balance),
+            unit: 'saat ini',
             onTap: () => onSelectTab(3),
           ),
         ),
@@ -416,96 +261,79 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ---------------- Tugas lainnya ----------------
-  List<Widget> _buildOtherTasks(BuildContext context) {
-    final recommended = tasks.recommendation;
-    final others = tasks.tasks
-        .where((t) => !t.isDone && t.id != recommended?.id)
-        .take(3)
-        .toList();
+  Widget _buildProgressBanner(BuildContext context) {
+    final loading = tasks.isLoading;
+    final total = tasks.totalCount;
+    final done = tasks.completedCount;
+    final pending = tasks.pendingCount;
+    final next = loading ? null : tasks.recommendation;
 
-    return [
-      SectionTitle(
-        'Tugas lainnya',
-        decoration: const Sticker('heart', size: 26, angle: 0.2),
-        squiggleColor: AppColors.sage,
-        action: TextButton(
-          onPressed: () => onSelectTab(1),
-          child: const Text('Lihat semua'),
-        ),
-      ),
-      const SizedBox(height: 12),
-      if (tasks.isLoading)
-        const Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator()),
-        )
-      else if (others.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 24),
-          child: Center(child: Text('Tidak ada tugas lain. Mantap!')),
-        )
-      else
-        for (final task in others)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: TaskCard(
-              task: task,
-              onTap: () => _openTask(context, task),
-              onToggle: (done) => tasks.toggleDone(task.id, done),
-            ),
-          ),
-    ];
-  }
-}
-
-// ======================================================================
-
-/// Tombol menu berbentuk lengkung (arch), seperti kartu produk di referensi.
-class _ArchAction extends StatelessWidget {
-  const _ArchAction({
-    required this.icon,
-    required this.label,
-    required this.background,
-    required this.foreground,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color background;
-  final Color foreground;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Bouncy(
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox(
-          width: 78,
-          child: Column(
+    return Material(
+      color: AppColors.wineDark,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: next == null
+            ? () => onSelectTab(1)
+            : () => _openTask(context, next),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
             children: [
               Container(
-                width: 74,
-                height: 88,
+                width: 64,
+                height: 64,
                 decoration: BoxDecoration(
-                  color: background,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(37),
-                    bottom: Radius.circular(18),
-                  ),
+                  color: const Color(0x26FFFFFF),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Icon(icon, color: foreground, size: 30),
+                child: const Icon(
+                  Icons.emoji_events_outlined,
+                  color: AppColors.mustard,
+                  size: 32,
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Progres tugas',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          loading ? '...' : '$done/$total',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    _SegmentBar(total: total, done: done),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _InfoChip(
+                          loading ? 'Memuat...' : '$pending tugas tersisa',
+                        ),
+                        if (next != null) _InfoChip('Berikutnya: ${next.title}'),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -514,272 +342,236 @@ class _ArchAction extends StatelessWidget {
       ),
     );
   }
-}
 
-/// Kartu "Tugas berikutnya" berwarna coral dengan pinggir bawah bergelombang.
-class _NextTaskCard extends StatelessWidget {
-  const _NextTaskCard({
-    required this.task,
-    required this.isLoading,
-    required this.onOpen,
-  });
+  // ---------------- Lembar putih ----------------
+  Widget _buildSheet(BuildContext context) {
+    final cardColor = Theme.of(context).cardTheme.color ?? Colors.white;
+    return Container(
+      color: _headerBottom,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxWidth),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FadeSlideIn(order: 4, child: _buildQuickAccess(context)),
+                  const SizedBox(height: 28),
+                  FadeSlideIn(order: 5, child: _buildTaskList(context)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-  final TaskItem? task;
-  final bool isLoading;
-  final ValueChanged<TaskItem> onOpen;
+  Widget _sectionTitle(BuildContext context, String text) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w800,
+        color: isDark ? AppColors.rose : AppColors.wineDark,
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final current = task;
-
-    final String title;
-    final String subtitle;
-    if (isLoading) {
-      title = 'Memuat...';
-      subtitle = '';
-    } else if (current == null) {
-      title = 'Semua tugas selesai';
-      subtitle = 'Saatnya istirahat sebentar.';
-    } else {
-      title = current.title;
-      subtitle = current.course;
-    }
+  Widget _buildQuickAccess(BuildContext context) {
+    final chips = [
+      _QuickChip(
+        icon: Icons.menu_book_outlined,
+        color: AppColors.wine,
+        label: 'Cari Buku',
+        onTap: () => _push(context, const BookSearchScreen()),
+      ),
+      _QuickChip(
+        icon: Icons.cloud_outlined,
+        color: const Color(0xFF3E7BD8),
+        label: 'Tugas Eksternal',
+        onTap: () => _push(context, const ExternalTaskScreen()),
+      ),
+      _QuickChip(
+        icon: Icons.payments_outlined,
+        color: AppColors.forest,
+        label: 'Catat Uang',
+        onTap: () => openTransactionForm(context, finance),
+      ),
+      _QuickChip(
+        icon: Icons.calendar_month_outlined,
+        color: AppColors.cocoa,
+        label: 'Jadwal',
+        onTap: () => onSelectTab(2),
+      ),
+      _QuickChip(
+        icon: Icons.person_outline_rounded,
+        color: AppColors.coral,
+        label: 'Profil',
+        onTap: () => _openProfile(context),
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionTitle(
-          'Tugas berikutnya',
-          decoration: Sticker('sparkle', size: 28, angle: 0.15),
-          squiggleColor: AppColors.mustard,
-        ),
-        const SizedBox(height: 14),
-        Bouncy(
-          child: GestureDetector(
-            onTap: current == null ? null : () => onOpen(current),
-            child: ClipPath(
-              clipper: const ScallopClipper(radius: 11),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(22, 22, 22, 38),
-                color: AppColors.coral,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontFamily: AppFonts.title,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              height: 1.2,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            subtitle,
-                            style: const TextStyle(
-                              color: AppColors.cream,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (current != null) ...[
-                            const SizedBox(height: 16),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.cream,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.schedule_rounded,
-                                    size: 16,
-                                    color: AppColors.wine,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      '${deadlineLabel(current)} • '
-                                      '${formatDate(current.deadline)}',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: AppColors.wine,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              recommendationMessage(current),
-                              style: const TextStyle(
-                                color: AppColors.cream,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      children: [
-                        const _Bubble(
-                          icon: Icons.lightbulb_rounded,
-                          background: AppColors.mustard,
-                          foreground: AppColors.cocoa,
-                        ),
-                        const SizedBox(height: 8),
-                        const _Bubble(
-                          icon: Icons.menu_book_rounded,
-                          background: AppColors.sage,
-                          foreground: AppColors.forest,
-                        ),
-                        const SizedBox(height: 8),
-                        const _Bubble(
-                          icon: Icons.edit_rounded,
-                          background: AppColors.rose,
-                          foreground: AppColors.wineDark,
-                        ),
-                        if (current != null) ...[
-                          const SizedBox(height: 14),
-                          Container(
-                            width: 46,
-                            height: 46,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: const Icon(
-                              Icons.arrow_forward_rounded,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        _sectionTitle(context, 'Akses cepat'),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 56,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: chips.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 10),
+            itemBuilder: (context, index) => chips[index],
           ),
         ),
       ],
     );
   }
-}
 
-class _Bubble extends StatelessWidget {
-  const _Bubble({
-    required this.icon,
-    required this.background,
-    required this.foreground,
-  });
+  Widget _buildTaskList(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final upcoming = tasks.tasks.where((t) => !t.isDone).take(4).toList();
 
-  final IconData icon;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: background,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
-      ),
-      child: Icon(icon, size: 20, color: foreground),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: _sectionTitle(context, 'Tugas terdekat')),
+            IconButton(
+              tooltip: 'Lihat semua tugas',
+              onPressed: () => onSelectTab(1),
+              icon: Icon(Icons.grid_view_rounded, size: 20, color: muted),
+            ),
+            const SizedBox(width: 4),
+            Material(
+              color: isDark ? AppColors.rose : AppColors.ink,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => _addTask(context),
+                child: SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: Icon(
+                    Icons.add_rounded,
+                    size: 22,
+                    color: isDark ? AppColors.ink : Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (tasks.isLoading)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (upcoming.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'Tidak ada tugas yang tertunda.',
+                style: TextStyle(color: muted),
+              ),
+            ),
+          )
+        else
+          for (final task in upcoming)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TaskCard(
+                task: task,
+                onTap: () => _openTask(context, task),
+                onToggle: (done) => tasks.toggleDone(task.id, done),
+              ),
+            ),
+      ],
     );
   }
 }
 
-class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.background,
-    required this.foreground,
+// ======================================================================
+
+/// Kartu statistik putih: ikon, label, nilai besar, dan satuan.
+class _StatTile extends StatelessWidget {
+  const _StatTile({
     required this.icon,
+    required this.color,
     required this.label,
     required this.value,
+    required this.unit,
     required this.onTap,
-    this.progress,
   });
 
-  final Color background;
-  final Color foreground;
   final IconData icon;
+  final Color color;
   final String label;
   final String value;
+  final String unit;
   final VoidCallback onTap;
-  final double? progress;
+
+  static const _muted = Color(0xFF7A78A0);
 
   @override
   Widget build(BuildContext context) {
     return Bouncy(
       child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white,
+        elevation: 4,
+        shadowColor: const Color(0x33362B8C),
+        borderRadius: BorderRadius.circular(22),
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Icon(icon, color: foreground, size: 20),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: foreground,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
+                Icon(icon, size: 28, color: color),
                 const SizedBox(height: 8),
+                Text(
+                  label,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: _muted,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
                   child: Text(
                     value,
-                    style: TextStyle(
-                      color: foreground,
-                      fontFamily: AppFonts.title,
+                    style: const TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
-                if (progress != null) ...[
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 6,
-                      color: foreground,
-                      backgroundColor: const Color(0x66FFFFFF),
-                    ),
-                  ),
-                ],
+                Text(
+                  unit,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10.5, color: _muted),
+                ),
               ],
             ),
           ),
@@ -789,43 +581,117 @@ class _MiniStat extends StatelessWidget {
   }
 }
 
-/// Footer wine dengan pinggir atas bergelombang, seperti di referensi.
-class _Footer extends StatelessWidget {
-  const _Footer();
+/// Bar progres berupa beberapa segmen kapsul.
+class _SegmentBar extends StatelessWidget {
+  const _SegmentBar({required this.total, required this.done});
+
+  final int total;
+  final int done;
 
   @override
   Widget build(BuildContext context) {
-    return ClipPath(
-      clipper: const ScallopClipper(radius: 11, top: true, bottom: false),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(24, 34, 24, 26),
-        color: AppColors.wineDark,
-        child: const Column(
-          children: [
-            Squiggle(color: AppColors.rose),
-            SizedBox(height: 10),
-            Text(
-              'your assistant buddy',
-              style: TextStyle(
-                color: AppColors.cream,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 3,
+    final segments = total < 1 ? 1 : (total > 8 ? 8 : total);
+    final filled = total == 0 ? 0 : (done / total * segments).round();
+    return Row(
+      children: [
+        for (var i = 0; i < segments; i++)
+          Expanded(
+            child: Container(
+              height: 8,
+              margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 4),
+              decoration: BoxDecoration(
+                color: i < filled ? AppColors.mustard : const Color(0x33FFFFFF),
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
-            SizedBox(height: 6),
-            Text(
-              'study hard, rest harder, stay cute',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.rose,
-                fontFamily: AppFonts.script,
-                  fontWeight: FontWeight.w700,
-                fontSize: 20,
-              ),
+          ),
+      ],
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  const _InfoChip(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0x26FFFFFF),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip akses cepat: kotak ikon berwarna + label.
+class _QuickChip extends StatelessWidget {
+  const _QuickChip({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Bouncy(
+      child: Material(
+        color: tileColorOf(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: isDark ? const Color(0x22FFFFFF) : const Color(0xFFEAE8F6),
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: color.withAlpha(36),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(icon, size: 20, color: color),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

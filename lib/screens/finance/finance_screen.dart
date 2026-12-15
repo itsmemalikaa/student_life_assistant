@@ -84,8 +84,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            ClipPath(
-              clipper: const ScallopClipper(radius: 10),
+            ClipRRect(borderRadius: BorderRadius.circular(24),
               child: Container(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 34),
               color: AppColors.wine,

@@ -169,8 +169,7 @@ class _ProgressHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Kotak wine dengan pinggir bawah bergelombang.
-    return ClipPath(
-      clipper: const ScallopClipper(radius: 10),
+    return ClipRRect(borderRadius: BorderRadius.circular(24),
       child: Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 12, 30),
       color: AppColors.wine,
